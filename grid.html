@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RC em FC — Grid Interativo</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --y:#F5C400;--y2:#D4A800;--y3:#A07E00;
+  --dark:#0C0C0A;--dark2:#141410;--dark3:#1A1A14;
+  --surface:#1F1F18;
+  --text:#F5F0E0;--muted:#8C8870;--subtle:#3A3820;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);
+  --r:12px;--r-sm:8px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Barlow',sans-serif;background:var(--dark);color:var(--text);line-height:1.6;font-size:16px;overflow-x:hidden}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--dark2)}
+::-webkit-scrollbar-thumb{background:var(--subtle);border-radius:2px}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;height:60px;padding:0 2rem;display:flex;align-items:center;justify-content:space-between;background:rgba(12,12,10,0.95);backdrop-filter:blur(20px);border-bottom:1px solid rgba(245,196,0,0.1)}
+.nav-logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.nav-mark{width:34px;height:34px;border-radius:9px;background:var(--y);display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:13px;color:#0C0C0A}
+.nav-title{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:15px;color:var(--text);letter-spacing:.01em}
+.nav-sub{font-size:11px;color:var(--muted)}
+.nav-tabs{display:flex;gap:2px}
+.nav-tab{font-size:13px;color:var(--muted);padding:7px 14px;border-radius:6px;cursor:pointer;border:none;background:transparent;font-family:'Barlow',sans-serif;transition:color .2s,background .2s}
+.nav-tab:hover{color:var(--text);background:rgba(255,255,255,0.04)}
+.nav-tab.active{color:var(--y);background:rgba(245,196,0,0.08)}
+
+/* LAYOUT */
+.app{padding-top:60px;min-height:100vh}
+.section{display:none;padding:3rem 2rem;max-width:980px;margin:0 auto;animation:fadeIn .3s ease}
+.section.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+.s-eyebrow{font-size:11px;color:var(--y);font-weight:500;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.5rem;display:flex;align-items:center;gap:8px}
+.s-eyebrow::before{content:'';width:18px;height:1px;background:var(--y)}
+.s-title{font-family:'Barlow Condensed',sans-serif;font-size:clamp(1.8rem,4vw,2.6rem);font-weight:800;text-transform:uppercase;letter-spacing:-.01em;margin-bottom:.4rem}
+.s-desc{font-size:15px;color:var(--muted);margin-bottom:2.5rem;font-weight:300}
+
+/* VISÃO GERAL */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:1.5rem}
+.kpi{background:var(--dark2);border:1px solid var(--border);border-radius:var(--r);padding:1.1rem 1.2rem}
+.kpi-num{font-family:'Barlow Condensed',sans-serif;font-size:2rem;font-weight:800;color:var(--text);line-height:1;margin-bottom:.25rem}
+.kpi-num span{color:var(--y)}
+.kpi-label{font-size:12px;color:var(--muted);line-height:1.4}
+.ov-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ov-card{background:var(--dark2);border:1px solid var(--border);border-radius:var(--r);padding:1.25rem;transition:border-color .2s,transform .2s;position:relative;overflow:hidden}
+.ov-card:hover{border-color:rgba(245,196,0,.25);transform:translateY(-2px)}
+.ov-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--y);opacity:0;transition:opacity .2s}
+.ov-card:hover::before{opacity:1}
+.ov-card.feat{border-color:rgba(245,196,0,.2);background:linear-gradient(135deg,rgba(245,196,0,.06),transparent)}
+.ov-icon{width:36px;height:36px;border-radius:8px;background:rgba(245,196,0,.1);border:1px solid rgba(245,196,0,.15);display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:.8rem;color:var(--y)}
+.ov-card h3{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;text-transform:uppercase;margin-bottom:.35rem;letter-spacing:.01em}
+.ov-card p{font-size:13px;color:var(--muted);line-height:1.55}
+
+/* FLUXO */
+.flow-grid{display:flex;flex-wrap:wrap;gap:2px;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:1.5rem}
+.fn{flex:1;min-width:110px;background:var(--dark2);padding:.9rem 1rem;transition:background .15s}
+.fn:hover{background:var(--surface)}
+.fn.new{background:rgba(245,196,0,.07)}
+.fn.new:hover{background:rgba(245,196,0,.12)}
+.fn-n{font-size:10px;color:var(--muted);font-weight:500;letter-spacing:.05em;margin-bottom:4px;font-family:'Barlow Condensed',sans-serif}
+.fn-name{font-size:12px;font-weight:500;color:var(--text);line-height:1.3}
+.fn-badge{display:inline-flex;align-items:center;gap:3px;font-size:9px;font-weight:700;color:#0C0C0A;background:var(--y);padding:2px 6px;border-radius:99px;margin-top:4px;text-transform:uppercase;letter-spacing:.03em}
+
+/* PROCESSOS */
+.proc-list{display:flex;flex-direction:column;gap:8px}
+.proc-card{background:var(--dark2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.proc-head{display:flex;align-items:center;justify-content:space-between;padding:.9rem 1.2rem;cursor:pointer;user-select:none;transition:background .15s}
+.proc-head:hover{background:rgba(255,255,255,.03)}
+.proc-head-l{display:flex;align-items:center;gap:10px}
+.proc-num{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.06);border:1px solid var(--border);font-size:11px;font-weight:500;color:var(--muted);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:'Barlow Condensed',sans-serif}
+.proc-num.y{background:rgba(245,196,0,.12);border-color:rgba(245,196,0,.25);color:var(--y)}
+.proc-name{font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:.01em}
+.proc-head-r{display:flex;align-items:center;gap:8px}
+.badge-new{font-size:10px;font-weight:600;color:#0C0C0A;background:var(--y);padding:2px 8px;border-radius:99px;text-transform:uppercase;letter-spacing:.03em}
+.badge-upd{font-size:10px;font-weight:500;color:var(--muted);background:rgba(255,255,255,.06);border:1px solid var(--border);padding:2px 8px;border-radius:99px;text-transform:uppercase;letter-spacing:.03em}
+.chevron{font-size:16px;color:var(--muted);transition:transform .25s}
+.proc-body{display:none;padding:0 1.2rem 1.2rem}
+.proc-body.open{display:block}
+.proc-divider{height:1px;background:var(--border);margin-bottom:1rem}
+.proc-desc{font-size:13px;color:var(--muted);margin-bottom:1rem;line-height:1.6}
+.steps{list-style:none;counter-reset:st}
+.steps li{counter-increment:st;font-size:13px;color:var(--text);padding:9px 0 9px 2.5rem;border-bottom:1px solid rgba(255,255,255,.04);position:relative;line-height:1.5}
+.steps li:last-child{border-bottom:none}
+.steps li::before{content:counter(st);position:absolute;left:0;top:9px;width:20px;height:20px;border-radius:50%;background:rgba(245,196,0,.12);color:var(--y);font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;border:1px solid rgba(245,196,0,.22)}
+.alert{display:flex;gap:8px;padding:10px 14px;border-radius:var(--r-sm);font-size:12px;margin-top:10px;line-height:1.5;align-items:flex-start}
+.alert i{flex-shrink:0;margin-top:1px;font-size:14px}
+.alert.warn{background:rgba(245,196,0,.07);border:1px solid rgba(245,196,0,.2);color:#F5E07A}
+.alert.info{background:rgba(245,196,0,.05);border:1px solid rgba(245,196,0,.12);color:#F5D84A}
+.alert.err{background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.2);color:#FCA5A5}
+
+/* SITES */
+.sites-wrap{border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.sites-tbl{width:100%;border-collapse:collapse;font-size:14px}
+.sites-tbl thead tr{background:rgba(255,255,255,.02)}
+.sites-tbl th{text-align:left;font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding:12px 20px;border-bottom:1px solid var(--border)}
+.sites-tbl td{padding:13px 20px;border-bottom:1px solid rgba(255,255,255,.03)}
+.sites-tbl tr:last-child td{border-bottom:none}
+.sites-tbl tr:hover td{background:rgba(255,255,255,.01)}
+.site-pill{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:.05em;background:rgba(245,196,0,.1);color:var(--y);border:1px solid rgba(245,196,0,.2);padding:3px 10px;border-radius:6px;display:inline-block;text-transform:uppercase}
+.date-tag{font-size:13px;color:var(--muted)}
+.sp{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:3px 10px;border-radius:99px}
+.sp.done{background:rgba(0,194,100,.1);color:#6EE7B7;border:1px solid rgba(0,194,100,.2)}
+.sp.wip{background:rgba(59,130,246,.1);color:#93C5FD;border:1px solid rgba(59,130,246,.2)}
+.sp.sched{background:rgba(245,196,0,.07);color:#F5D060;border:1px solid rgba(245,196,0,.15)}
+.sp-dot{width:5px;height:5px;border-radius:50%;background:currentColor;flex-shrink:0}
+
+/* QUIZ */
+.qz-wrap{max-width:640px}
+.qz-prog-bg{height:3px;background:rgba(255,255,255,.06);border-radius:2px;margin-bottom:8px}
+.qz-prog-fill{height:3px;background:var(--y);border-radius:2px;transition:width .4s ease}
+.qz-meta{display:flex;justify-content:space-between;margin-bottom:1.2rem}
+.qz-meta span{font-size:12px;color:var(--muted)}
+.qz-q{font-family:'Barlow Condensed',sans-serif;font-size:1.25rem;font-weight:700;text-transform:uppercase;letter-spacing:.01em;line-height:1.3;margin-bottom:1.2rem}
+.qz-opts{display:flex;flex-direction:column;gap:6px;margin-bottom:1.2rem}
+.qz-btn{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:var(--r-sm);padding:12px 14px;font-size:13px;color:var(--text);text-align:left;cursor:pointer;font-family:'Barlow',sans-serif;transition:background .15s,border-color .15s;width:100%}
+.qz-btn:hover:not(:disabled){background:rgba(255,255,255,.06);border-color:var(--border2)}
+.qz-btn:disabled{cursor:default}
+.qz-btn.ok{background:rgba(245,196,0,.1);border-color:rgba(245,196,0,.35);color:#F5E07A}
+.qz-btn.fail{background:rgba(239,68,68,.08);border-color:rgba(239,68,68,.3);color:#FCA5A5}
+.qz-btn.show{background:rgba(245,196,0,.03);border-color:rgba(245,196,0,.1);color:var(--muted)}
+.qz-letter{width:24px;height:24px;border-radius:5px;flex-shrink:0;background:rgba(255,255,255,.06);font-size:11px;font-weight:700;font-family:'Barlow Condensed',sans-serif;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.qz-btn.ok .qz-letter{background:var(--y);color:#0C0C0A}
+.qz-btn.fail .qz-letter{background:rgba(239,68,68,.2);color:#FCA5A5}
+.qz-fb{padding:12px 14px;border-radius:var(--r-sm);font-size:13px;margin-bottom:1.2rem;line-height:1.6}
+.qz-fb.ok{background:rgba(245,196,0,.08);border:1px solid rgba(245,196,0,.2);color:#F5E07A}
+.qz-fb.fail{background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.2);color:#FCA5A5}
+.qz-nxt{background:var(--y);color:#0C0C0A;border:none;border-radius:99px;padding:10px 24px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Barlow',sans-serif;transition:background .15s}
+.qz-nxt:hover{background:var(--y2)}
+.score-wrap{text-align:center;padding:2rem 0}
+.score-big{font-family:'Barlow Condensed',sans-serif;font-size:6rem;font-weight:800;line-height:1;margin-bottom:.25rem;text-transform:uppercase}
+.score-big span{color:var(--y)}
+.score-pct{font-size:14px;color:var(--muted);margin-bottom:.5rem}
+.score-msg{font-family:'Barlow Condensed',sans-serif;font-size:1.3rem;font-weight:700;text-transform:uppercase;margin-bottom:1.5rem;letter-spacing:.02em}
+.score-dots{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin-bottom:1.5rem}
+.sd{width:11px;height:11px;border-radius:50%}
+.sd.ok{background:var(--y)}
+.sd.fail{background:#EF4444}
+.sd.none{background:var(--subtle)}
+.restart-btn{background:transparent;border:1px solid rgba(255,255,255,.15);color:var(--text);border-radius:99px;padding:10px 24px;font-size:14px;cursor:pointer;font-family:'Barlow',sans-serif;transition:border-color .2s}
+.restart-btn:hover{border-color:rgba(255,255,255,.3)}
+
+/* FOOTER */
+footer{border-top:1px solid rgba(245,196,0,.08);padding:2rem;text-align:center;font-size:13px;color:var(--muted)}
+footer strong{color:var(--text)}
+
+@media(max-width:640px){
+  nav{padding:0 1rem}
+  .nav-tabs{display:none}
+  .section{padding:2rem 1rem}
+  .kpi-grid{grid-template-columns:1fr 1fr}
+  .ov-grid{grid-template-columns:1fr}
+  .flow-grid .fn{min-width:90px}
+  .mobile-tabs{display:flex!important}
+}
+.mobile-tabs{display:none;overflow-x:auto;gap:4px;padding:.75rem 1rem;background:rgba(12,12,10,.95);border-bottom:1px solid rgba(245,196,0,.1);position:sticky;top:60px;z-index:100}
+.mobile-tabs button{flex-shrink:0;font-size:12px;color:var(--muted);padding:6px 12px;border-radius:6px;cursor:pointer;border:1px solid var(--border);background:transparent;font-family:'Barlow',sans-serif;white-space:nowrap}
+.mobile-tabs button.active{color:var(--y);border-color:rgba(245,196,0,.25);background:rgba(245,196,0,.08)}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="#">
+    <div class="nav-mark">RC</div>
+    <div>
+      <div class="nav-title">RC em FC</div>
+      <div class="nav-sub">Treinamento FBM · 2026</div>
+    </div>
+  </a>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showTab('visao',this)">Visão geral</button>
+    <button class="nav-tab" onclick="showTab('fluxo',this)">Fluxo</button>
+    <button class="nav-tab" onclick="showTab('processos',this)">Processos</button>
+    <button class="nav-tab" onclick="showTab('sites',this)">Sites</button>
+    <button class="nav-tab" onclick="showTab('quiz',this)">Quiz</button>
+  </div>
+</nav>
+
+<div class="mobile-tabs" id="mobile-tabs">
+  <button class="active" onclick="showTab('visao',this)">Visão geral</button>
+  <button onclick="showTab('fluxo',this)">Fluxo</button>
+  <button onclick="showTab('processos',this)">Processos</button>
+  <button onclick="showTab('sites',this)">Sites</button>
+  <button onclick="showTab('quiz',this)">Quiz</button>
+</div>
+
+<div class="app">
+
+  <!-- VISÃO GERAL -->
+  <div class="section active" id="tab-visao">
+    <div class="s-eyebrow">Projeto</div>
+    <div class="s-title">O que é o RC em FC?</div>
+    <div class="s-desc">Integração do fluxo de Receiving Center em um Fulfillment Center regular — uma operação unificada.</div>
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-num"><span>6</span></div><div class="kpi-label">Processos novos para o FC</div></div>
+      <div class="kpi"><div class="kpi-num"><span>4</span></div><div class="kpi-label">Sites no Brasil em 2026</div></div>
+      <div class="kpi"><div class="kpi-num"><span>12</span></div><div class="kpi-label">Etapas no fluxo unificado</div></div>
+      <div class="kpi"><div class="kpi-num">30<span>MU</span></div><div class="kpi-label">por HU totable padrão</div></div>
+    </div>
+    <div class="ov-grid">
+      <div class="ov-card feat">
+        <div class="ov-icon"><i class="ti ti-building-warehouse"></i></div>
+        <h3>Objetivo do projeto</h3>
+        <p>Levar todo o funcionamento de um RC a um FC regular, permitindo processar o fluxo de RC sem estrutura separada.</p>
+      </div>
+      <div class="ov-card">
+        <div class="ov-icon"><i class="ti ti-users"></i></div>
+        <h3>Público-alvo</h3>
+        <p>Representantes, PS e TL de todos os processos. Supervisores de Inbound e Outbound responsáveis pelos processos de RC.</p>
+      </div>
+      <div class="ov-card">
+        <div class="ov-icon"><i class="ti ti-sparkles"></i></div>
+        <h3>O que muda</h3>
+        <p>Sorting de Processo, P2M, MU Audit, Sorting & Montagem de HU e Sorter Out são completamente novos para o FC.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLUXO -->
+  <div class="section" id="tab-fluxo">
+    <div class="s-eyebrow">Fluxo operacional</div>
+    <div class="s-title">Fluxo RC em FC</div>
+    <div class="s-desc">Etapas com destaque amarelo são novas para operações de Fulfillment Center.</div>
+    <div class="flow-grid">
+      <div class="fn"><div class="fn-n">01</div><div class="fn-name">Gate</div></div>
+      <div class="fn"><div class="fn-n">02</div><div class="fn-name">Receiving</div></div>
+      <div class="fn"><div class="fn-n">03</div><div class="fn-name">Stage In</div></div>
+      <div class="fn"><div class="fn-n">04</div><div class="fn-name">Check-in</div></div>
+      <div class="fn new"><div class="fn-n">05</div><div class="fn-name">Sorting de Processo</div><div class="fn-badge">Novo</div></div>
+      <div class="fn"><div class="fn-n">06</div><div class="fn-name">Put Away</div></div>
+      <div class="fn new"><div class="fn-n">07</div><div class="fn-name">Pick to Movable</div><div class="fn-badge">Novo</div></div>
+      <div class="fn new"><div class="fn-n">08</div><div class="fn-name">MU Audit</div><div class="fn-badge">Novo</div></div>
+      <div class="fn new"><div class="fn-n">09</div><div class="fn-name">Sorting & HU</div><div class="fn-badge">Novo</div></div>
+      <div class="fn new"><div class="fn-n">10</div><div class="fn-name">Sorter Out</div><div class="fn-badge">Novo</div></div>
+      <div class="fn"><div class="fn-n">11</div><div class="fn-name">Direct CI</div></div>
+      <div class="fn"><div class="fn-n">12</div><div class="fn-name">Despacho</div></div>
+    </div>
+  </div>
+
+  <!-- PROCESSOS -->
+  <div class="section" id="tab-processos">
+    <div class="s-eyebrow">Processos detalhados</div>
+    <div class="s-title">Novos processos</div>
+    <div class="s-desc">Clique em cada processo para expandir os detalhes.</div>
+    <div class="proc-list">
+
+      <div class="proc-card">
+        <div class="proc-head" onclick="toggle(this)">
+          <div class="proc-head-l"><div class="proc-num">1</div><div class="proc-name">Check-in</div></div>
+          <div class="proc-head-r"><span class="badge-upd">Atualizado</span><i class="ti ti-chevron-down chevron"></i></div>
+        </div>
+        <div class="proc-body">
+          <div class="proc-divider"></div>
+          <div class="proc-desc">Recebe duas atualizações sistêmicas para suportar o novo fluxo de destino das MUs.</div>
+          <ul class="steps">
+            <li><strong>Nova tela de destino:</strong> ao finalizar uma MU, o sistema exibe confirmação e, após ~5 segundos, indica Pick to Movable ou Put Away.</li>
+            <li><strong>Novo nome de botão:</strong> "Lista para Put Away" passa a ser "Lista para Próximo Passo".</li>
+            <li>Se o destino demorar, o PS consulta via handheld pelo menu Movable Info.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="proc-card">
+        <div class="proc-head" onclick="toggle(this)">
+          <div class="proc-head-l"><div class="proc-num y">2</div><div class="proc-name">Sorting de Processo</div></div>
+          <div class="proc-head-r"><span class="badge-new">Novo</span><i class="ti ti-chevron-down chevron"></i></div>
+        </div>
+        <div class="proc-body">
+          <div class="proc-divider"></div>
+          <div class="proc-desc">Separa MUs pelo destino. Obrigatório para MUs do Direct Check-in; no Check-in regular é automático.</div>
+          <ul class="steps">
+            <li>Acessar o menu <strong>MU Info 2.0</strong> no WMS.</li>
+            <li>Escanear a MU.</li>
+            <li>O sistema informa o destino: Put Away, Pick to Movable ou Cubing.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="proc-card">
+        <div class="proc-head" onclick="toggle(this)">
+          <div class="proc-head-l"><div class="proc-num y">3</div><div class="proc-name">Pick to Movable (P2M)</div></div>
+          <div class="proc-head-r"><span class="badge-new">Novo</span><i class="ti ti-chevron-down chevron"></i></div>
+        </div>
+        <div class="proc-body">
+          <div class="proc-divider"></div>
+          <div class="proc-desc">Segregação de artigos de cada MU para envio ao CAD de destino. Funciona para totables e não-totables. Cada bancada tem 8 canalizações com categoria exclusiva.</div>
+          <ul class="steps">
+            <li>Acessar WMS → <strong>Pick to Movable</strong>.</li>
+            <li>Escanear a MU de Check-in.</li>
+            <li>Escanear um produto para iniciar.</li>
+            <li>O sistema indica a canalização; colocar o produto e escanear.</li>
+            <li>Repetir até esvaziar a MU.</li>
+            <li>Escanear a MU vazia duas vezes para confirmar finalização.</li>
+          </ul>
+          <div class="alert info"><i class="ti ti-bulb"></i><span>Processamento massivo por <strong>Ti-Hi</strong> (pallet completo) e <strong>DUN</strong> (caixa master) disponível para MUs monodestino.</span></div>
+          <div class="alert warn"><i class="ti ti-alert-triangle"></i><span>Código DUN em MU multidestino gera erro. Usar MeliSKU nesses casos.</span></div>
+        </div>
+      </div>
+
+      <div class="proc-card">
+        <div class="proc-head" onclick="toggle(this)">
+          <div class="proc-head-l"><div class="proc-num y">4</div><div class="proc-name">MU Audit</div></div>
+          <div class="proc-head-r"><span class="badge-new">Novo</span><i class="ti ti-chevron-down chevron"></i></div>
+        </div>
+        <div class="proc-body">
+          <div class="proc-divider"></div>
+          <div class="proc-desc">Auditoria ativada por divergência entre a 1ª contagem (Check-in) e a 2ª (P2M).</div>
+          <ul class="steps">
+            <li>Acessar módulo <strong>Movable Audit</strong> no WMS e autoatribuir tarefa.</li>
+            <li>Localizar todos os produtos da MU e deixar a MU completamente vazia.</li>
+            <li>Escanear cada produto verificando integridade; devolver à MU.</li>
+            <li>Escanear o movable para finalizar e confirmar a contagem.</li>
+          </ul>
+          <div class="alert err"><i class="ti ti-ban"></i><span>Erros possíveis: outros usuários no movable · sem contagens pendentes · código inválido.</span></div>
+        </div>
+      </div>
+
+      <div class="proc-card">
+        <div class="proc-head" onclick="toggle(this)">
+          <div class="proc-head-l"><div class="proc-num y">5</div><div class="proc-name">Sorting & Montagem de HU</div></div>
+          <div class="proc-head-r"><span class="badge-new">Novo</span><i class="ti ti-chevron-down chevron"></i></div>
+        </div>
+        <div class="proc-body">
+          <div class="proc-divider"></div>
+          <div class="proc-desc">Separação por canal de destino e preparação do pallet para despacho.</div>
+          <ul class="steps">
+            <li>Acessar <strong>MU Info 2.0</strong> e escanear o QR da MU para verificar destino.</li>
+            <li>Se o destino for o próprio CAD → enviar para <strong>Put Away</strong>, não montar HU.</li>
+            <li>Menu <strong>FC Transfer → Montagem de Pallet</strong>; escanear MU avançada após Sorting.</li>
+            <li>Montar: tampa 4+4 → 5 torres de 6 MUs = 30 total → fechar → etiquetar.</li>
+            <li>Stretch: 3 voltas na base, 4 no meio, 3 no topo.</li>
+            <li>Arquear com 2 cintas (EPI: luvas + óculos) → Stage Zone → escanear HU + posição.</li>
+          </ul>
+          <div class="alert warn"><i class="ti ti-alert-triangle"></i><span>Não fechar HU com quantidade diferente de 20 (4+4) ou 30 MUs. Divergências: comunicar PS e TL.</span></div>
+        </div>
+      </div>
+
+      <div class="proc-card">
+        <div class="proc-head" onclick="toggle(this)">
+          <div class="proc-head-l"><div class="proc-num">6</div><div class="proc-name">Despacho</div></div>
+          <div class="proc-head-r"><span class="badge-upd">Atualizado</span><i class="ti ti-chevron-down chevron"></i></div>
+        </div>
+        <div class="proc-body">
+          <div class="proc-divider"></div>
+          <div class="proc-desc">Carregamento final das HUs no caminhão. Fluxo inalterado — pontos de atenção reforçados.</div>
+          <ul class="steps">
+            <li>Verificar número de cada HU antes de carregar (obrigatório em todas as HUs).</li>
+            <li>Empilhamento dos 4+4 pela equipe; buffer da doca suporta 30 pallets no piso.</li>
+            <li>Amarrar a carga e colocar documentos junto ao lacre sobre o acrílico.</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- SITES -->
+  <div class="section" id="tab-sites">
+    <div class="s-eyebrow">Implantação</div>
+    <div class="s-title">Datas e sites — Brasil</div>
+    <div class="s-desc">Cronograma de go-live do RC em FC por unidade operacional.</div>
+    <div class="sites-wrap">
+      <table class="sites-tbl">
+        <thead><tr><th>Site</th><th>Data</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td><span class="site-pill">BRSP06</span></td><td><span class="date-tag">24/02/2026</span></td><td><span class="sp done"><span class="sp-dot"></span>Concluído</span></td></tr>
+          <tr><td><span class="site-pill">BRMG02</span></td><td><span class="date-tag">18/05/2026</span></td><td><span class="sp wip"><span class="sp-dot"></span>Em andamento</span></td></tr>
+          <tr><td><span class="site-pill">BRMG01</span></td><td><span class="date-tag">20/05/2026</span></td><td><span class="sp wip"><span class="sp-dot"></span>Em andamento</span></td></tr>
+          <tr><td><span class="site-pill">BRBA02</span></td><td><span class="date-tag">25/05/2026</span></td><td><span class="sp sched"><span class="sp-dot"></span>Agendado</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="section" id="tab-quiz">
+    <div class="s-eyebrow">Validação</div>
+    <div class="s-title">Quiz RC em FC</div>
+    <div class="s-desc">10 perguntas sobre o fluxo e os processos.</div>
+    <div class="qz-wrap" id="quiz-root"></div>
+  </div>
+
+</div>
+
+<footer>
+  <strong>RC em FC</strong> · Material de Treinamento FBM · Atualização 06/02/2026<br>
+  Referente: Leonardo Henrique Marinho Dos Santos
+</footer>
+
+<script>
+function showTab(id,btn){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab,.mobile-tabs button').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  document.querySelectorAll('.nav-tab,.mobile-tabs button').forEach(t=>{
+    if(t.getAttribute('onclick')&&t.getAttribute('onclick').includes("'"+id+"'"))t.classList.add('active');
+  });
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function toggle(head){
+  const body=head.nextElementSibling;
+  const icon=head.querySelector('.chevron');
+  const open=body.classList.toggle('open');
+  if(icon)icon.style.transform=open?'rotate(180deg)':'';
+}
+const QS=[
+  {q:"O que é o projeto RC em FC?",opts:["Criar um novo armazém independente","Integrar o fluxo de RC dentro de um FC regular","Substituir o Picking por Receiving","Transferir operações de FC para RC externo"],c:1,e:"RC em FC integra o funcionamento de um Receiving Center a um FC regular, unificando os dois fluxos operacionais."},
+  {q:"O que o sistema exibe ao finalizar uma MU no Check-in?",opts:["Mensagem de erro","Lista de produtos para Put Away","Confirmação e destino da MU (P2M ou Put Away)","Formulário de despacho"],c:2,e:"Exibe confirmação de êxito e, após ~5 segundos, o destino: Pick to Movable ou Put Away."},
+  {q:"Como passou a se chamar o botão 'Lista para Put Away'?",opts:["Lista para Despacho","Lista para Próximo Passo","Lista para Sorting","Lista para P2M"],c:1,e:"Passou a ser 'Lista para Próximo Passo', pois o destino pode ser P2M ou Put Away."},
+  {q:"O Sorting de Processo é obrigatório para quais MUs?",opts:["Todas as MUs do Check-in regular","Apenas MUs para Put Away","MUs do Direct Check-in","Somente produtos HV"],c:2,e:"Aplica-se exclusivamente a MUs do Direct Check-in. No Check-in regular, o destino é automático."},
+  {q:"O que é o processo Pick to Movable (P2M)?",opts:["Auditoria de movables divergentes","Segregação de artigos de MUs para envio ao CAD de destino","Montagem de pallets para despacho","Recebimento na gate"],c:1,e:"P2M é a segregação de artigos de cada MU para envio ao CAD de destino. Completamente novo para FCs."},
+  {q:"Quantos espaços de canalização tem cada bancada de P2M?",opts:["4","6","8","10"],c:2,e:"Cada bancada de P2M tem 8 espaços, cada um destinado a uma canalização específica."},
+  {q:"Quando se usa processamento Ti-Hi no P2M?",opts:["Pallet parcialmente cheio","Pallet completo + massivo no Check-in + monodestino","Produtos danificados","Somente calçados"],c:1,e:"Ti-Hi: pallet completo, processado como massivo no Check-in e canalização monodestino."},
+  {q:"O que é o MU Audit e quando é ativado?",opts:["Auditoria de despacho ao fechar HU","Ativado por divergência entre 1ª contagem (Check-in) e 2ª (P2M)","Verificação de etiquetas na gate","Contagem no Sorter Out"],c:1,e:"O Movable Audit é ativado quando há divergência entre a contagem do Check-in e a do P2M."},
+  {q:"Quantas MUs compõem uma HU totable padrão?",opts:["20 MUs","24 MUs","30 MUs","36 MUs"],c:2,e:"A HU totable: 5 torres × 6 MUs = 30 MUs no total, sobre tampa 4+4."},
+  {q:"O que fazer se a canalização de destino for o próprio CAD ao montar a HU?",opts:["Montar normalmente","Cancelar e avisar o PS","Enviar a MU para Put Away, não montar HU","Aguardar"],c:2,e:"Se o destino for o próprio CAD, a MU vai para Put Away. Montar assim mesmo gera erro no sistema."}
+];
+const L=['A','B','C','D'];
+let cur=0,sc=0,ans=false,res=Array(QS.length).fill(null);
+function renderQ(){
+  const r=document.getElementById('quiz-root');
+  if(cur>=QS.length){renderScore(r);return;}
+  const q=QS[cur];
+  const pct=Math.round(cur/QS.length*100);
+  r.innerHTML=`<div class="qz-prog-bg"><div class="qz-prog-fill" style="width:${pct}%"></div></div>
+  <div class="qz-meta"><span>Pergunta ${cur+1} de ${QS.length}</span><span>${pct}% concluído</span></div>
+  <div class="qz-q">${q.q}</div>
+  <div class="qz-opts" id="opts"></div>
+  <div id="fb"></div><div id="na"></div>`;
+  const opts=document.getElementById('opts');
+  q.opts.forEach((o,i)=>{
+    const b=document.createElement('button');
+    b.className='qz-btn';b.id=`ob${i}`;
+    b.innerHTML=`<span class="qz-letter">${L[i]}</span>${o}`;
+    b.onclick=()=>pick(i);
+    opts.appendChild(b);
+  });
+}
+function pick(i){
+  if(ans)return;ans=true;
+  const q=QS[cur];const ok=i===q.c;
+  if(ok)sc++;res[cur]=ok;
+  q.opts.forEach((_,idx)=>{
+    const b=document.getElementById(`ob${idx}`);b.disabled=true;
+    if(idx===q.c)b.classList.add(ok&&idx===i?'ok':'show');
+    else if(idx===i&&!ok)b.classList.add('fail');
+  });
+  document.getElementById(`ob${q.c}`).querySelector('.qz-letter').textContent='✓';
+  if(!ok)document.getElementById(`ob${i}`).querySelector('.qz-letter').textContent='✗';
+  document.getElementById('fb').innerHTML=`<div class="qz-fb ${ok?'ok':'fail'}"><strong>${ok?'Correto!':'Incorreto.'}</strong> ${q.e}</div>`;
+  const lbl=cur<QS.length-1?'Próxima →':'Ver resultado →';
+  document.getElementById('na').innerHTML=`<button class="qz-nxt" id="nb">${lbl}</button>`;
+  document.getElementById('nb').onclick=()=>{cur++;ans=false;renderQ();};
+}
+function renderScore(r){
+  const pct=Math.round(sc/QS.length*100);
+  const v=pct<60?'Revise o material antes de operar':pct<80?'Bom! Reforce os pontos errados':pct<100?'Muito bem! Você está pronto':'Perfeito! Conhecimento completo';
+  const dots=res.map(x=>`<div class="sd ${x===null?'none':x?'ok':'fail'}"></div>`).join('');
+  r.innerHTML=`<div class="score-wrap">
+    <div class="score-big">${sc}<span>/${QS.length}</span></div>
+    <div class="score-pct">${pct}% de acertos</div>
+    <div class="score-msg">${v}</div>
+    <div class="score-dots">${dots}</div>
+    <button class="restart-btn" id="rb">Refazer quiz</button>
+  </div>`;
+  document.getElementById('rb').onclick=()=>{cur=0;sc=0;ans=false;res=Array(QS.length).fill(null);renderQ();};
+}
+renderQ();
+</script>
+</body>
+</html>
